@@ -21,5 +21,6 @@
     "/home/patrykmodz/code/third-party/emacs/multiple-cursors/rectangular-region-mode.el": "emacs/multiple-cursors/rectangular-region-mode.el",
     "/home/patrykmodz/.local/bin/dotadd": "dotadd",
     "/home/patrykmodz/.local/bin/dotfiles-sync": "dotfiles-sync",
-    "/home/patrykmodz/.config/dotfiles-sync/manifest.json": "manifest.json"
+    "/home/patrykmodz/.config/dotfiles-sync/manifest.json": "manifest.json",
+    "/home/patrykmodz/code/third-party/emacs/py-mode.el": "emacs/py-mode.el"
 }
