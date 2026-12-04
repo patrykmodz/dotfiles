@@ -76,6 +76,10 @@
 (require 'simpc-mode)
 (add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
 
+;;py-mode
+(require 'py-mode)
+(add-to-list 'auto-mode-alist '("\\.py\\'" . py-mode))
+
 ;; custom keybindings
 ;find file at point
 (global-set-key(kbd"C-c f")'find-file-at-point)
