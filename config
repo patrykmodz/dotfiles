@@ -242,8 +242,11 @@ bar {
         position bottom
 }
 
-default_border pixel 2
-default_floating_border pixel 2
+#default_border pixel 2
+#default_floating_border pixel 2
+
+default_border normal
+default_floating_border normal
 
 client.focused          #444444 #444444 #ffffff #444444 #444444
 client.unfocused        #222222 #222222 #888888 #222222 #222222
