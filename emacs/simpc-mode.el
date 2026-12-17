@@ -30,9 +30,9 @@
 (defvar simpc-mode-syntax-table
   (let ((table (make-syntax-table)))
     ;; C/C++ style comments
-	(modify-syntax-entry ?/ ". 124b" table)
-	(modify-syntax-entry ?* ". 23" table)
-	(modify-syntax-entry ?\n "> b" table)
+    (modify-syntax-entry ?/ ". 124b" table)
+    (modify-syntax-entry ?* ". 23" table)
+    (modify-syntax-entry ?\n "> b" table)
     ;; Preprocessor stuff?
     (modify-syntax-entry ?# "." table)
     ;; Chars are the same as strings
@@ -134,32 +134,76 @@
           (max (- prev-indent indent-len) 0))
          (t prev-indent))))))
 
+;; Indentation override
 (advice-add 'simpc--desired-indentation :override
             (lambda ()
-              (let ((prev (simpc--previous-non-empty-line)))
-                (if (not prev)
-                    (current-indentation)
-                  (let ((indent-len 4)
-                        (cur-line (string-trim-right (thing-at-point 'line t)))
-                        (prev-line (string-trim-right (car prev)))
-                        (prev-indent (cdr prev)))
-                    (cond
-                     ((string-match-p "^\\s-*switch\\s-*(.+)" prev-line)
-                      (+ prev-indent indent-len))
-                     ((and (string-suffix-p "{" prev-line)
-                           (string-prefix-p "}" (string-trim-left cur-line)))
-                      prev-indent)
-                     ((string-suffix-p "{" prev-line)
-                      (+ prev-indent indent-len))
-                     ((string-prefix-p "}" (string-trim-left cur-line))
-                      (max (- prev-indent indent-len) 0))
-                     ((string-suffix-p ":" prev-line)
-                      (if (string-suffix-p ":" cur-line)
-                          prev-indent
-                        (+ prev-indent indent-len)))
-                     ((string-suffix-p ":" cur-line)
-                      (max (- prev-indent indent-len) 0))
-                     (t prev-indent)))))))
+              (let* ((indent-len 4)
+                     (line-start (line-beginning-position))
+                     (line (string-trim-left
+                            (or (thing-at-point 'line t) "")))
+                     (prev (simpc--previous-non-empty-line))
+                     (prev-line (when prev
+                                  (string-trim-right (car prev))))
+                     (prev-indent (if prev (cdr prev) 0))
+                     (state (syntax-ppss line-start))
+                     (open-pos (nth 1 state))
+                     (open-char (when open-pos
+                                  (char-after open-pos))))
+
+                (cond
+                 ;; Closing parentheses align with their opening parenthesis.
+                 ((and open-pos
+                       (eq open-char ?\()
+                       (string-prefix-p ")" line))
+                  (save-excursion
+                    (goto-char open-pos)
+                    (current-indentation)))
+
+                 ;; Closing braces align with their opening brace.
+                 ((and open-pos
+                       (eq open-char ?{)
+                       (string-prefix-p "}" line))
+                  (save-excursion
+                    (goto-char open-pos)
+                    (current-indentation)))
+
+                 ;; Multiline parenthesised expressions.
+                 ((and open-pos
+                       (eq open-char ?\())
+                  (save-excursion
+                    (goto-char open-pos)
+                    (+ (current-indentation) indent-len)))
+
+                 ;; Content inside a brace block.
+                 ((and open-pos
+                       (eq open-char ?{)
+                       (or (string-prefix-p "case " line)
+                           (string-prefix-p "default:" line)))
+                  (save-excursion
+                    (goto-char open-pos)
+                    (+ (current-indentation) indent-len)))
+
+                 ((and open-pos
+                       (eq open-char ?{))
+                  (save-excursion
+                    (goto-char open-pos)
+                    (+ (current-indentation) indent-len)))
+
+                 ;; Switch statements.
+                 ((and prev-line
+                       (string-match-p "^\\s-*switch\\s-*(.+)" prev-line))
+                  prev-indent)
+
+                 ;; Labels and statements following labels.
+                 ((and prev-line
+                       (string-suffix-p ":" prev-line))
+                  (+ prev-indent indent-len))
+
+                 ((string-suffix-p ":" line)
+                  (max (- prev-indent indent-len) 0))
+
+                 ;; Default indentation.
+                 (t prev-indent)))))
 
 ;;; TODO: customizable indentation (amount of spaces, tabs, etc)
 (defun simpc-indent-line ()
