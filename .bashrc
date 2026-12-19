@@ -7,6 +7,8 @@ alias tt='/home/patrykmodz/code/tt/build/tt'
 alias iv='/home/patrykmodz/code/iv/build/iv'
 alias hyfetch='command hyfetch --ascii-file ~/.config/hyfetch/debian.txt'
 
+alias screenshare='x11vnc -display :0 -rfbauth ~/.vnc/passwd -forever -shared -listen 192.168.4.126 -rfbport 5900'
+
 # If not running interactively, don't do anything
 case $- in
     *i*) ;;
