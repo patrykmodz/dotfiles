@@ -25,6 +25,8 @@
 (global-display-line-numbers-mode 1)
 (setq-default truncate-lines t) ; make lines continue horizontally off-screen
 (setq-default column-number-mode t) ; show line-column in statusbar
+;; replace selection tex
+(delete-selection-mode 1)
 ;; font
 (set-face-attribute 'default nil
                     :family "JetBrains Mono"
