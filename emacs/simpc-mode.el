@@ -154,13 +154,16 @@
    "\\`\\(?:public\\|private\\|protected\\)[ \t]*:"
    line))
 
+
 (defun simpc--label-p (line)
   "Return non-nil when LINE is a C or C++ label."
   (and (string-match-p
-        "\\`[[:word:]_]+\\s-*:"
+        "\\`[[:word:]_]+[ \t]*:\\(?:[^:]\\|$\\)"
         line)
        (not (simpc--switch-label-p line))
        (not (simpc--access-specifier-p line))))
+
+
 
 (defun simpc--label-before-p (open-pos line-start)
   "Return non-nil when a label occurs before LINE-START in this block."
@@ -169,11 +172,12 @@
     (let ((found nil))
       (while (and (not found)
                   (re-search-backward
-                   "^[ \t]*[[:word:]_]+[ \t]*:"
+                   "^[ \t]*[[:word:]_]+[ \t]*:\\(?:[^:]\\|$\\)"
                    open-pos t))
         (when (simpc--code-position-p (point))
           (setq found t)))
       found)))
+
 
 (defun simpc--desired-indentation ()
   "Calculate indentation from the current syntactic context."
